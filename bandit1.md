@@ -1,4 +1,4 @@
-# bandit1
+# When - no longer mean subtraction
 
 Sometimes I feel adventurous and name my files starting with a hyphen,
 like `-file` or `-report`.
