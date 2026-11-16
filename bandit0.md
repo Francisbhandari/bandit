@@ -1,4 +1,4 @@
-# bandit0
+# Shhh! ssh is here
 
 This one is very simple. I just have to use SSH to log in to a remote server.
 
