@@ -1,1 +1,1 @@
-Go read [this](/bandit0.md)
+Go read [this](/bandit00.md)
