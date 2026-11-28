@@ -13,3 +13,85 @@ The general form looks like this (with made-up values):
     ssh alice@example.com -p 2222
 
 On the first connection, SSH shows the server's host key fingerprint and asks us to confirm it. It's then saved in `~/.ssh/known_hosts`. If the key ever changes, SSH warns us, which could mean the server was rebuilt or that someone is intercepting the connection.
+
+
+## Key-based authentication
+
+Passwords can be guessed, phished, or reused. SSH keys are a stronger
+alternative based on public-key cryptography.
+
+- **Private key:** stays secret on your machine. It proves who you are.
+- **Public key:** safe to share. The server stores it and uses it to
+  verify that you hold the matching private key.
+
+Your private key is never sent over the network. The server sends a
+challenge, your client signs it with the private key, and the server
+checks the signature against your public key.
+
+### Creating a key pair
+
+```bash
+ssh-keygen -t ed25519 -C "alice@laptop"
+```
+
+This creates `~/.ssh/id_ed25519` (private) and `~/.ssh/id_ed25519.pub`
+(public). Set a passphrase so a stolen key file isn't enough on its own.
+
+### Installing the public key on a server
+
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub alice@example.com
+```
+
+This appends your public key to `~/.ssh/authorized_keys` on the server.
+
+### Logging in with a specific key
+
+```bash
+ssh -i ~/.ssh/id_ed25519 alice@example.com -p 2222
+```
+
+`-i` selects the private key (the "identity file"). Without it, SSH
+tries default key locations and any keys loaded in an agent.
+
+### Permissions matter
+
+SSH refuses to use a private key that other users can read:
+
+```
+WARNING: UNPROTECTED PRIVATE KEY FILE!
+Permissions 0644 for 'key' are too open.
+```
+
+Fix it with:
+
+```bash
+chmod 600 ~/.ssh/id_ed25519
+chmod 700 ~/.ssh
+```
+
+### Conveniences
+
+- **ssh-agent** holds decrypted keys in memory so you type the
+  passphrase once: `eval "$(ssh-agent)"` then `ssh-add`.
+- **`~/.ssh/config`** saves per-host settings:
+
+  ```
+  Host myserver
+      HostName example.com
+      User alice
+      Port 2222
+      IdentityFile ~/.ssh/id_ed25519
+  ```
+
+  Then `ssh myserver` is enough.
+
+### Security notes
+
+- Never share, email, or commit a private key. If one leaks, treat it
+  as compromised: remove it from `authorized_keys` and generate a new
+  one.
+- Use one key per device so you can revoke access individually.
+- Prefer Ed25519 (or RSA of 3072 bits or more). Avoid old DSA keys.
+- Once keys work, administrators often disable password login with
+  `PasswordAuthentication no` in `sshd_config`.
